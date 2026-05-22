@@ -1,0 +1,58 @@
+{% extends "predictor/base.html" %}
+{% block title %}Upload Dataset - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Dataset Management</div>
+    <h1>Upload Dataset CSVs</h1>
+    <p>Upload or replace the required source files used by the ML training pipeline.</p>
+  </div>
+
+  <div class="grid-2 fu2" style="align-items:start">
+    <div class="card">
+      <div class="card-title">Upload CSV</div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ form.csv_file.id_for_label }}">Dataset File</label>
+          {{ form.csv_file }}
+          {% if form.csv_file.errors %}
+            <div style="color:var(--danger);font-size:.78rem;margin-top:.4rem">{{ form.csv_file.errors }}</div>
+          {% endif %}
+          <div style="color:var(--muted);font-size:.78rem;margin-top:.45rem">{{ form.csv_file.help_text }}</div>
+        </div>
+        <button class="btn btn-primary" type="submit">Upload File</button>
+      </form>
+      <div class="divider"></div>
+      <p style="color:var(--muted);font-size:.82rem;line-height:1.6">
+        Files are stored in <span class="mono">{{ dataset_dir }}</span>. Train the models again after uploading new data.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dataset Status</div>
+      <div style="display:flex;flex-direction:column;gap:.55rem">
+        {% for name in expected_files %}
+        <div style="display:flex;justify-content:space-between;gap:1rem;padding:.55rem .7rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+          <span class="mono">{{ name }}</span>
+          {% if name in present_files %}
+            <span class="badge badge-low">Present</span>
+          {% else %}
+            <span class="badge badge-high">Missing</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if missing_files %}
+      <div class="alert alert-warning" style="margin-top:1rem">
+        Missing {{ missing_files|length }} file{{ missing_files|length|pluralize }}. Training may fail until all required CSVs are present.
+      </div>
+      {% else %}
+      <div class="alert alert-success" style="margin-top:1rem">
+        All required dataset files are available.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

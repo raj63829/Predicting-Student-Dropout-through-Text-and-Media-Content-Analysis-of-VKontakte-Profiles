@@ -1,0 +1,99 @@
+{% extends "predictor/base.html" %}
+{% block title %}DropoutIQ - Home{% endblock %}
+{% block content %}
+<div class="container">
+
+  <!-- Hero -->
+  <div style="padding:4rem 0 2.5rem;text-align:center" class="fu1">
+    <div class="tag">ML-Powered Analytics Platform</div>
+    <h1 style="font-family:var(--display);font-size:3.2rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;max-width:660px;margin:0 auto .9rem">
+      Predict Student<br>
+      <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Dropout Risk</span>
+    </h1>
+    <p style="color:var(--muted);font-size:1.05rem;max-width:500px;margin:0 auto 2rem;line-height:1.65">
+      AI-driven analysis of academic records, emotion signals, social media behaviour and activity patterns - surfacing at-risk students early.
+    </p>
+    <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+      {% if model_trained %}
+        <a href="/dashboard/" class="btn btn-primary" style="font-size:.95rem;padding:.75rem 1.8rem">View Dashboard</a>
+        <a href="/predict/"   class="btn btn-outline" style="font-size:.95rem;padding:.75rem 1.8rem">Run Prediction</a>
+      {% else %}
+        <a href="/train/"     class="btn btn-primary" style="font-size:.95rem;padding:.75rem 1.8rem">Train Models</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if model_trained and best_metrics %}
+  <!-- Best model banner -->
+  <div class="card fu2" style="margin-bottom:1.5rem;border-color:rgba(59,130,246,.3);background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(6,182,212,.04))">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="card-title" style="margin-bottom:.25rem">Best Model</div>
+        <div style="font-family:var(--display);font-size:1.3rem;font-weight:800;letter-spacing:-.02em;color:var(--accent)">{{ best_metrics.name }}</div>
+      </div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--accent)">{{ best_metrics.accuracy }}%</div><div class="stat-label">Accuracy</div></div>
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--success)">{{ best_metrics.f1 }}%</div><div class="stat-label">F1-Score</div></div>
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--accent2)">{{ best_metrics.precision }}%</div><div class="stat-label">Precision</div></div>
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--warning)">{{ best_metrics.recall }}%</div><div class="stat-label">Recall</div></div>
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--accent3)">{{ best_metrics.roc_auc }}%</div><div class="stat-label">ROC-AUC</div></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Feature grid -->
+  <div class="grid-3 fu3">
+    <div class="card">
+      <div style="font-size:1.5rem;margin-bottom:.75rem">ML</div>
+      <div class="card-title">Multi-Source Feature Engineering</div>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.65">Merges 9 CSV datasets - academic records, emotion signals, music preferences, image &amp; video features, and activity logs into a unified 35-feature vector.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem;margin-bottom:.75rem">AI</div>
+      <div class="card-title">5 ML Models Compared</div>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.65">Trains Random Forest, Gradient Boosting, Logistic Regression, AdaBoost, and CatBoost, then benchmarks all on Accuracy, Precision, Recall, F1 and ROC-AUC.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem;margin-bottom:.75rem">Fast</div>
+      <div class="card-title">Interpretable Risk Scores</div>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.65">Classifies each student as <span style="color:#fca5a5">High</span>, <span style="color:#fcd34d">Medium</span>, or <span style="color:#6ee7b7">Low</span> risk, with ranked factor explanations for advisors and mentors.</p>
+    </div>
+  </div>
+
+  <!-- Pipeline steps -->
+  <div class="card fu4" style="margin-bottom:1.5rem">
+    <div class="card-title">System Pipeline</div>
+    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:center">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">Dataset CSVs</div>
+      <span style="color:var(--muted)">-></span>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">Preprocessing</div>
+      <span style="color:var(--muted)">-></span>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">Feature Engineering</div>
+      <span style="color:var(--muted)">-></span>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">ML Training</div>
+      <span style="color:var(--muted)">-></span>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">Risk Prediction</div>
+      <span style="color:var(--muted)">-></span>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45rem .85rem;font-size:.76rem;font-family:var(--mono);color:var(--text2)">Dashboard</div>
+    </div>
+  </div>
+
+  <!-- Quick nav -->
+  <div class="grid-2 fu4">
+    <a href="/train/" class="card" style="text-decoration:none;cursor:pointer;transition:border-color .15s"
+       onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div class="card-title">Train &amp; Evaluate Models</div>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.6">Launch the full training pipeline, view live console output, and inspect confusion matrices and feature importances for every model.</p>
+      <div style="color:var(--accent);font-size:.82rem;margin-top:.75rem;font-weight:600">Start Training -></div>
+    </a>
+    <a href="/compare/" class="card" style="text-decoration:none;cursor:pointer;transition:border-color .15s"
+       onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div class="card-title">Compare All Models</div>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.6">Side-by-side bar charts, line graphs, and radar plots comparing every metric across all trained classifiers to pick the best performer.</p>
+      <div style="color:var(--accent2);font-size:.82rem;margin-top:.75rem;font-weight:600">View Comparison -></div>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

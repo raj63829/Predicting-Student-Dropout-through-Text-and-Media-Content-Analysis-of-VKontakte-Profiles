@@ -1,0 +1,235 @@
+{% extends "predictor/base.html" %}
+{% block title %}Predict - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Prediction Engine</div>
+    <h1>Student Risk Predictor</h1>
+    <p>Adjust the sliders below to profile a student and receive an AI-generated dropout risk assessment</p>
+  </div>
+
+  <div class="grid-2 fu2" style="align-items:start">
+    <!-- Left: inputs -->
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div class="card-title">Academic Profile</div>
+        <div class="grid-2" style="gap:.75rem;margin-bottom:.75rem">
+          <div class="form-group" style="margin:0">
+            <label>Department</label>
+            <select id="department">
+              <option>CSE</option><option>ECE</option><option>CIVIL</option>
+              <option>MBA</option><option>MECH</option><option>EEE</option>
+              <option>IT</option><option>AI&amp;DS</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Year of Study</label>
+            <select id="year">
+              <option value="1">Year 1</option><option value="2" selected>Year 2</option>
+              <option value="3">Year 3</option><option value="4">Year 4</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>CGPA - <span id="cgpaVal" style="color:var(--text);font-weight:700">6.5</span> / 10</label>
+          <input type="range" id="cgpa" min="0" max="10" step="0.1" value="6.5" oninput="upd('cgpaVal',this.value,1)">
+        </div>
+        <div class="form-group">
+          <label>Attendance - <span id="attVal" style="color:var(--text);font-weight:700">78</span>%</label>
+          <input type="range" id="attendance" min="0" max="100" step="1" value="78" oninput="upd('attVal',this.value,0)">
+        </div>
+        <div class="grid-3" style="gap:.6rem">
+          <div class="form-group" style="margin:0">
+            <label>Gender</label>
+            <select id="gender"><option>Male</option><option>Female</option></select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Hostel</label>
+            <select id="hostel"><option>No</option><option>Yes</option></select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Scholarship</label>
+            <select id="scholarship"><option>No</option><option>Yes</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emotion Profile</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem">
+            <div class="form-group">
+            <label>Joy - <span id="joyVal" style="color:var(--text);font-weight:700">0.35</span></label>
+            <input type="range" id="joy" min="0" max="1" step="0.01" value="0.35" oninput="upd('joyVal',this.value,2)">
+          </div>
+          <div class="form-group">
+            <label>Sadness - <span id="sadnessVal" style="color:var(--text);font-weight:700">0.20</span></label>
+            <input type="range" id="sadness" min="0" max="1" step="0.01" value="0.20" oninput="upd('sadnessVal',this.value,2)">
+          </div>
+          <div class="form-group">
+            <label>Anger - <span id="angerVal" style="color:var(--text);font-weight:700">0.15</span></label>
+            <input type="range" id="anger" min="0" max="1" step="0.01" value="0.15" oninput="upd('angerVal',this.value,2)">
+          </div>
+          <div class="form-group">
+            <label>Anxiety - <span id="anxietyVal" style="color:var(--text);font-weight:700">0.18</span></label>
+            <input type="range" id="anxiety" min="0" max="1" step="0.01" value="0.18" oninput="upd('anxietyVal',this.value,2)">
+          </div>
+          <div class="form-group">
+            <label>Neutral - <span id="neutralVal" style="color:var(--text);font-weight:700">0.12</span></label>
+            <input type="range" id="neutral" min="0" max="1" step="0.01" value="0.12" oninput="upd('neutralVal',this.value,2)">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Digital &amp; Social Behaviour</div>
+        <div class="form-group">
+          <label>Webinar / Academic Activity - <span id="webinarVal" style="color:var(--text);font-weight:700">0.55</span></label>
+          <input type="range" id="webinar_activity" min="0" max="1" step="0.01" value="0.55" oninput="upd('webinarVal',this.value,2)">
+        </div>
+        <div class="form-group">
+          <label>Entertainment Activity - <span id="entVal" style="color:var(--text);font-weight:700">0.45</span></label>
+          <input type="range" id="entertainment_activity" min="0" max="1" step="0.01" value="0.45" oninput="upd('entVal',this.value,2)">
+        </div>
+        <div class="form-group">
+          <label>Daily Posts - <span id="postsVal" style="color:var(--text);font-weight:700">5.0</span></label>
+          <input type="range" id="daily_posts" min="0" max="30" step="0.5" value="5" oninput="upd('postsVal',this.value,1)">
+        </div>
+        <div class="form-group">
+          <label>Avg Screen Time (hrs/day) - <span id="screenVal" style="color:var(--text);font-weight:700">5.0</span></label>
+          <input type="range" id="avg_screen_time" min="0" max="16" step="0.5" value="5" oninput="upd('screenVal',this.value,1)">
+        </div>
+        <div class="form-group">
+          <label>Party Scene Score - <span id="partyVal" style="color:var(--text);font-weight:700">0.20</span></label>
+          <input type="range" id="party_scene" min="0" max="1" step="0.01" value="0.2" oninput="upd('partyVal',this.value,2)">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="runPrediction()" id="predBtn" style="width:100%;justify-content:center;font-size:.95rem;padding:.78rem">
+        * Generate Risk Assessment
+      </button>
+    </div>
+
+    <!-- Right: result -->
+    <div style="position:sticky;top:70px">
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-title">Live Risk Indicators</div>
+        <div style="display:flex;flex-direction:column;gap:.6rem" id="liveIndicators">
+          <div style="font-size:.82rem;color:var(--muted)">Adjust sliders to see live risk signal updates -></div>
+        </div>
+      </div>
+
+      <div id="result" style="display:none">
+        <div class="card" id="resultCard" style="border-width:2px;text-align:center">
+          <div class="card-title">AI Risk Assessment</div>
+          <div id="riskBadge" style="margin:.4rem auto .8rem"></div>
+          <div id="probCircle" style="width:120px;height:120px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;border:4px solid var(--rc,var(--accent));flex-direction:column">
+            <div id="probNum" style="font-family:var(--display);font-size:1.8rem;font-weight:800;letter-spacing:-.03em;color:var(--rc,var(--accent))"></div>
+            <div style="font-size:.6rem;font-family:var(--mono);color:var(--muted);letter-spacing:.1em">DROPOUT PROB</div>
+          </div>
+          <div class="prog" style="margin-bottom:1.2rem">
+            <div class="prog-fill" id="probBar" style="width:0%"></div>
+          </div>
+          <div id="factorBox" style="text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem"></div>
+        </div>
+      </div>
+
+      <div id="placeholder" class="card" style="text-align:center;padding:3rem 1.5rem;border-style:dashed">
+        <div style="font-size:2rem;margin-bottom:.75rem;opacity:.4">*</div>
+        <div style="color:var(--muted);font-size:.88rem">Fill in the student profile and click <strong style="color:var(--text2)">Generate Risk Assessment</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function upd(id, val, dp){ document.getElementById(id).textContent = parseFloat(val).toFixed(dp); updateLive(); }
+
+function updateLive(){
+  const cgpa=parseFloat(document.getElementById('cgpa').value);
+  const att=parseFloat(document.getElementById('attendance').value);
+  const anx=parseFloat(document.getElementById('anxiety').value);
+  const ent=parseFloat(document.getElementById('entertainment_activity').value);
+  const web=parseFloat(document.getElementById('webinar_activity').value);
+  const party=parseFloat(document.getElementById('party_scene').value);
+
+  const signals=[
+    {label:'Academic Performance',val:cgpa/10,good:cgpa>=7,text:cgpa>=7?'Good CGPA':'Low CGPA - risk factor'},
+    {label:'Attendance Rate',    val:att/100, good:att>=75, text:att>=75?'Healthy attendance':'Below 75% - risk factor'},
+    {label:'Anxiety Level',      val:anx,     good:anx<0.4, text:anx<0.4?'Normal range':'Elevated - risk factor'},
+    {label:'Entertainment Use',  val:ent,     good:ent<0.6, text:ent<0.6?'Moderate':'High - risk factor'},
+    {label:'Academic Engagement',val:web,     good:web>0.4, text:web>0.4?'Active':'Low - risk factor'},
+  ];
+  const div=document.getElementById('liveIndicators');
+  div.innerHTML=signals.map(s=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:.25rem;font-size:.8rem">
+        <span style="color:var(--text2)">${s.label}</span>
+        <span style="color:${s.good?'var(--success)':'var(--danger)'};font-size:.75rem">${s.text}</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${s.val*100}%;background:${s.good?'var(--success)':'var(--danger)'};transition:width .3s"></div></div>
+    </div>`).join('');
+}
+
+updateLive();
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',updateLive));
+
+async function runPrediction(){
+  const btn=document.getElementById('predBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Analysing...';
+
+  const data={
+    department: document.getElementById('department').value,
+    year:       document.getElementById('year').value,
+    cgpa:       document.getElementById('cgpa').value,
+    attendance: document.getElementById('attendance').value,
+    gender:     document.getElementById('gender').value,
+    hostel:     document.getElementById('hostel').value,
+    scholarship:document.getElementById('scholarship').value,
+    joy:        document.getElementById('joy').value,
+    sadness:    document.getElementById('sadness').value,
+    anger:      document.getElementById('anger').value,
+    anxiety:    document.getElementById('anxiety').value,
+    neutral:    document.getElementById('neutral').value,
+    webinar_activity:       document.getElementById('webinar_activity').value,
+    entertainment_activity: document.getElementById('entertainment_activity').value,
+    daily_posts:    document.getElementById('daily_posts').value,
+    avg_screen_time:document.getElementById('avg_screen_time').value,
+    party_scene:    document.getElementById('party_scene').value,
+    social_activity:'0.5',
+  };
+
+  try{
+    const res=await fetch('/api/predict/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const r=await res.json();
+    if(r.error){alert('Error: '+r.error);btn.disabled=false;btn.innerHTML='* Generate Risk Assessment';return;}
+
+    const color=r.risk_level==='High Risk'?'#ef4444':r.risk_level==='Medium Risk'?'#f59e0b':'#10b981';
+    const cls=r.risk_level==='High Risk'?'badge-high':r.risk_level==='Medium Risk'?'badge-medium':'badge-low';
+
+    document.getElementById('result').style.display='block';
+    document.getElementById('placeholder').style.display='none';
+
+    const card=document.getElementById('resultCard');
+    card.style.borderColor=color;
+    document.getElementById('riskBadge').innerHTML=`<span class="badge ${cls}" style="font-size:.85rem;padding:.3rem 1rem">* ${r.risk_level}</span>`;
+
+    const circle=document.getElementById('probCircle');
+    circle.style.borderColor=color;
+    document.getElementById('probNum').textContent=r.probability+'%';
+    document.getElementById('probNum').style.color=color;
+
+    const bar=document.getElementById('probBar');
+    bar.style.background=color;
+    setTimeout(()=>bar.style.width=r.probability+'%',50);
+
+    const factors=r.factors||[];
+    document.getElementById('factorBox').innerHTML=
+      '<div class="card-title" style="margin-bottom:.6rem">Key Risk Factors</div>'+
+      factors.map(f=>`<div style="display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.45rem;font-size:.84rem;color:var(--text2)"><span style="color:${color};margin-top:2px;flex-shrink:0">></span>${f}</div>`).join('');
+
+    result.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){alert('Prediction failed: '+e.message);}
+  btn.disabled=false; btn.innerHTML='* Generate Risk Assessment';
+}
+</script>
+{% endblock %}

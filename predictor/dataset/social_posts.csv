@@ -1,0 +1,321 @@
+post_id,student_id,post_text,likes,comments,post_date
+1,S1001,Tired but attending webinar and lab session,6,12,2026-02-25
+2,S1001,Motivated for placement preparation and research,20,1,2026-03-12
+3,S1002,Happy after coding competition success,60,26,2026-05-04
+4,S1002,Studying for exam and finishing project work,57,23,2026-03-27
+5,S1003,Happy after coding competition success,46,11,2026-04-25
+6,S1003,Tired but attending webinar and lab session,119,25,2026-03-17
+7,S1004,Happy after coding competition success,2,13,2026-02-28
+8,S1004,Happy after coding competition success,111,21,2026-05-01
+9,S1005,Feeling stressed and anxious about assignments,73,18,2026-05-07
+10,S1005,Motivated for placement preparation and research,68,5,2026-03-21
+11,S1006,Happy after coding competition success,41,21,2026-04-19
+12,S1006,Weekend party with friends and movies,99,23,2026-04-11
+13,S1007,Studying for exam and finishing project work,48,19,2026-03-21
+14,S1007,Weekend party with friends and movies,80,30,2026-03-03
+15,S1008,Feeling stressed and anxious about assignments,81,25,2026-03-28
+16,S1008,Weekend party with friends and movies,80,19,2026-04-27
+17,S1009,Weekend party with friends and movies,108,29,2026-02-22
+18,S1009,Studying for exam and finishing project work,20,10,2026-03-14
+19,S1010,Happy after coding competition success,40,20,2026-03-22
+20,S1010,Motivated for placement preparation and research,34,19,2026-05-06
+21,S1011,Weekend party with friends and movies,34,28,2026-04-10
+22,S1011,Happy after coding competition success,95,18,2026-04-20
+23,S1012,Weekend party with friends and movies,52,5,2026-03-08
+24,S1012,Studying for exam and finishing project work,16,23,2026-03-15
+25,S1013,Motivated for placement preparation and research,32,30,2026-05-13
+26,S1013,Motivated for placement preparation and research,10,6,2026-03-06
+27,S1014,Weekend party with friends and movies,13,3,2026-02-21
+28,S1014,Weekend party with friends and movies,70,1,2026-02-16
+29,S1015,Weekend party with friends and movies,67,24,2026-02-23
+30,S1015,Studying for exam and finishing project work,33,19,2026-03-04
+31,S1016,Studying for exam and finishing project work,83,29,2026-04-03
+32,S1016,Happy after coding competition success,29,7,2026-03-21
+33,S1017,Weekend party with friends and movies,80,4,2026-03-01
+34,S1017,Tired but attending webinar and lab session,107,5,2026-02-16
+35,S1018,Studying for exam and finishing project work,84,11,2026-03-26
+36,S1018,Weekend party with friends and movies,59,27,2026-04-23
+37,S1019,Happy after coding competition success,70,14,2026-03-02
+38,S1019,Motivated for placement preparation and research,69,5,2026-04-29
+39,S1020,Tired but attending webinar and lab session,58,20,2026-05-05
+40,S1020,Tired but attending webinar and lab session,55,16,2026-05-05
+41,S1021,Motivated for placement preparation and research,68,9,2026-03-29
+42,S1021,Weekend party with friends and movies,69,7,2026-02-24
+43,S1022,Weekend party with friends and movies,39,11,2026-04-06
+44,S1022,Happy after coding competition success,19,9,2026-02-14
+45,S1023,Studying for exam and finishing project work,66,26,2026-03-02
+46,S1023,Happy after coding competition success,36,15,2026-04-22
+47,S1024,Studying for exam and finishing project work,88,29,2026-04-16
+48,S1024,Weekend party with friends and movies,38,0,2026-04-09
+49,S1025,Happy after coding competition success,76,7,2026-02-13
+50,S1025,Tired but attending webinar and lab session,47,6,2026-04-06
+51,S1026,Tired but attending webinar and lab session,55,12,2026-03-16
+52,S1026,Feeling stressed and anxious about assignments,91,23,2026-05-06
+53,S1027,Weekend party with friends and movies,106,12,2026-03-13
+54,S1027,Happy after coding competition success,10,13,2026-05-04
+55,S1028,Feeling stressed and anxious about assignments,66,24,2026-05-02
+56,S1028,Motivated for placement preparation and research,87,8,2026-03-21
+57,S1029,Motivated for placement preparation and research,95,17,2026-03-19
+58,S1029,Weekend party with friends and movies,24,27,2026-02-21
+59,S1030,Feeling stressed and anxious about assignments,17,9,2026-02-27
+60,S1030,Motivated for placement preparation and research,58,19,2026-04-11
+61,S1031,Happy after coding competition success,89,19,2026-04-16
+62,S1031,Feeling stressed and anxious about assignments,41,0,2026-03-04
+63,S1032,Studying for exam and finishing project work,68,0,2026-03-08
+64,S1032,Studying for exam and finishing project work,36,8,2026-03-01
+65,S1033,Motivated for placement preparation and research,56,23,2026-02-14
+66,S1033,Feeling stressed and anxious about assignments,11,4,2026-02-14
+67,S1034,Weekend party with friends and movies,27,10,2026-04-07
+68,S1034,Happy after coding competition success,100,25,2026-04-17
+69,S1035,Happy after coding competition success,59,22,2026-02-17
+70,S1035,Happy after coding competition success,10,26,2026-03-03
+71,S1036,Studying for exam and finishing project work,34,24,2026-04-04
+72,S1036,Studying for exam and finishing project work,69,15,2026-03-08
+73,S1037,Feeling stressed and anxious about assignments,114,26,2026-03-17
+74,S1037,Weekend party with friends and movies,106,0,2026-02-28
+75,S1038,Motivated for placement preparation and research,31,12,2026-04-10
+76,S1038,Feeling stressed and anxious about assignments,94,1,2026-03-10
+77,S1039,Weekend party with friends and movies,94,24,2026-02-25
+78,S1039,Tired but attending webinar and lab session,85,6,2026-04-14
+79,S1040,Weekend party with friends and movies,87,30,2026-03-24
+80,S1040,Happy after coding competition success,20,20,2026-02-18
+81,S1041,Motivated for placement preparation and research,119,17,2026-04-20
+82,S1041,Studying for exam and finishing project work,32,15,2026-05-05
+83,S1042,Happy after coding competition success,25,11,2026-02-19
+84,S1042,Motivated for placement preparation and research,27,3,2026-03-15
+85,S1043,Motivated for placement preparation and research,55,10,2026-02-14
+86,S1043,Feeling stressed and anxious about assignments,101,8,2026-04-28
+87,S1044,Studying for exam and finishing project work,50,25,2026-03-16
+88,S1044,Studying for exam and finishing project work,5,18,2026-05-12
+89,S1045,Weekend party with friends and movies,88,19,2026-03-04
+90,S1045,Happy after coding competition success,98,2,2026-03-16
+91,S1046,Feeling stressed and anxious about assignments,63,2,2026-05-11
+92,S1046,Tired but attending webinar and lab session,43,29,2026-05-04
+93,S1047,Studying for exam and finishing project work,7,11,2026-05-06
+94,S1047,Feeling stressed and anxious about assignments,89,17,2026-02-26
+95,S1048,Feeling stressed and anxious about assignments,62,7,2026-03-25
+96,S1048,Tired but attending webinar and lab session,100,20,2026-03-29
+97,S1049,Weekend party with friends and movies,93,6,2026-02-15
+98,S1049,Motivated for placement preparation and research,48,11,2026-03-02
+99,S1050,Happy after coding competition success,115,1,2026-04-16
+100,S1050,Motivated for placement preparation and research,56,17,2026-03-22
+101,S1051,Tired but attending webinar and lab session,89,15,2026-03-09
+102,S1051,Tired but attending webinar and lab session,23,17,2026-03-29
+103,S1052,Happy after coding competition success,93,14,2026-03-20
+104,S1052,Tired but attending webinar and lab session,117,27,2026-04-24
+105,S1053,Feeling stressed and anxious about assignments,8,16,2026-03-04
+106,S1053,Weekend party with friends and movies,37,26,2026-03-18
+107,S1054,Tired but attending webinar and lab session,46,14,2026-02-13
+108,S1054,Motivated for placement preparation and research,64,12,2026-03-08
+109,S1055,Studying for exam and finishing project work,79,27,2026-03-31
+110,S1055,Tired but attending webinar and lab session,30,10,2026-02-21
+111,S1056,Motivated for placement preparation and research,68,26,2026-04-03
+112,S1056,Feeling stressed and anxious about assignments,67,21,2026-04-17
+113,S1057,Tired but attending webinar and lab session,19,19,2026-03-21
+114,S1057,Happy after coding competition success,52,20,2026-03-26
+115,S1058,Studying for exam and finishing project work,12,16,2026-05-08
+116,S1058,Studying for exam and finishing project work,5,26,2026-03-01
+117,S1059,Feeling stressed and anxious about assignments,111,1,2026-03-10
+118,S1059,Studying for exam and finishing project work,62,6,2026-02-25
+119,S1060,Studying for exam and finishing project work,73,20,2026-04-03
+120,S1060,Motivated for placement preparation and research,62,16,2026-05-03
+121,S1061,Motivated for placement preparation and research,75,8,2026-02-19
+122,S1061,Happy after coding competition success,28,19,2026-02-22
+123,S1062,Studying for exam and finishing project work,119,29,2026-03-11
+124,S1062,Motivated for placement preparation and research,62,29,2026-02-23
+125,S1063,Weekend party with friends and movies,102,20,2026-02-20
+126,S1063,Happy after coding competition success,71,23,2026-04-07
+127,S1064,Happy after coding competition success,101,22,2026-02-20
+128,S1064,Tired but attending webinar and lab session,34,16,2026-02-18
+129,S1065,Motivated for placement preparation and research,9,26,2026-03-23
+130,S1065,Studying for exam and finishing project work,120,6,2026-04-20
+131,S1066,Studying for exam and finishing project work,12,23,2026-03-14
+132,S1066,Tired but attending webinar and lab session,49,6,2026-03-09
+133,S1067,Tired but attending webinar and lab session,84,7,2026-04-26
+134,S1067,Motivated for placement preparation and research,22,17,2026-04-25
+135,S1068,Weekend party with friends and movies,95,3,2026-05-05
+136,S1068,Tired but attending webinar and lab session,45,21,2026-04-12
+137,S1069,Motivated for placement preparation and research,85,13,2026-02-26
+138,S1069,Feeling stressed and anxious about assignments,101,5,2026-04-24
+139,S1070,Weekend party with friends and movies,64,10,2026-05-08
+140,S1070,Feeling stressed and anxious about assignments,68,19,2026-04-10
+141,S1071,Happy after coding competition success,115,10,2026-04-24
+142,S1071,Happy after coding competition success,108,11,2026-04-06
+143,S1072,Motivated for placement preparation and research,55,26,2026-03-26
+144,S1072,Tired but attending webinar and lab session,30,18,2026-04-23
+145,S1073,Feeling stressed and anxious about assignments,48,24,2026-04-24
+146,S1073,Motivated for placement preparation and research,32,11,2026-04-11
+147,S1074,Weekend party with friends and movies,50,0,2026-02-17
+148,S1074,Happy after coding competition success,76,0,2026-04-20
+149,S1075,Feeling stressed and anxious about assignments,113,9,2026-02-13
+150,S1075,Happy after coding competition success,28,6,2026-03-25
+151,S1076,Studying for exam and finishing project work,98,26,2026-05-12
+152,S1076,Happy after coding competition success,117,17,2026-04-19
+153,S1077,Tired but attending webinar and lab session,73,29,2026-04-27
+154,S1077,Feeling stressed and anxious about assignments,12,1,2026-04-12
+155,S1078,Happy after coding competition success,19,4,2026-03-18
+156,S1078,Happy after coding competition success,113,18,2026-03-16
+157,S1079,Feeling stressed and anxious about assignments,32,25,2026-03-23
+158,S1079,Studying for exam and finishing project work,73,12,2026-04-26
+159,S1080,Feeling stressed and anxious about assignments,93,2,2026-03-26
+160,S1080,Weekend party with friends and movies,22,15,2026-05-12
+161,S1081,Motivated for placement preparation and research,73,26,2026-02-25
+162,S1081,Tired but attending webinar and lab session,82,9,2026-02-17
+163,S1082,Motivated for placement preparation and research,103,18,2026-04-02
+164,S1082,Studying for exam and finishing project work,99,1,2026-03-27
+165,S1083,Happy after coding competition success,112,26,2026-04-09
+166,S1083,Weekend party with friends and movies,119,27,2026-02-28
+167,S1084,Feeling stressed and anxious about assignments,95,20,2026-05-01
+168,S1084,Studying for exam and finishing project work,81,24,2026-05-04
+169,S1085,Weekend party with friends and movies,6,9,2026-04-21
+170,S1085,Studying for exam and finishing project work,40,17,2026-04-26
+171,S1086,Feeling stressed and anxious about assignments,41,16,2026-05-13
+172,S1086,Feeling stressed and anxious about assignments,19,1,2026-05-10
+173,S1087,Motivated for placement preparation and research,50,14,2026-04-30
+174,S1087,Tired but attending webinar and lab session,64,2,2026-03-13
+175,S1088,Weekend party with friends and movies,37,25,2026-04-04
+176,S1088,Feeling stressed and anxious about assignments,16,10,2026-02-23
+177,S1089,Weekend party with friends and movies,73,23,2026-02-19
+178,S1089,Tired but attending webinar and lab session,51,8,2026-02-23
+179,S1090,Weekend party with friends and movies,64,13,2026-05-13
+180,S1090,Feeling stressed and anxious about assignments,97,4,2026-04-15
+181,S1091,Tired but attending webinar and lab session,25,15,2026-04-04
+182,S1091,Motivated for placement preparation and research,73,6,2026-04-25
+183,S1092,Tired but attending webinar and lab session,94,16,2026-03-16
+184,S1092,Feeling stressed and anxious about assignments,9,8,2026-04-09
+185,S1093,Happy after coding competition success,87,29,2026-04-27
+186,S1093,Studying for exam and finishing project work,14,21,2026-04-06
+187,S1094,Weekend party with friends and movies,46,11,2026-03-09
+188,S1094,Happy after coding competition success,44,19,2026-05-07
+189,S1095,Studying for exam and finishing project work,98,9,2026-03-06
+190,S1095,Happy after coding competition success,78,26,2026-04-10
+191,S1096,Tired but attending webinar and lab session,18,14,2026-02-18
+192,S1096,Feeling stressed and anxious about assignments,25,21,2026-04-01
+193,S1097,Feeling stressed and anxious about assignments,96,23,2026-02-23
+194,S1097,Studying for exam and finishing project work,94,1,2026-03-16
+195,S1098,Tired but attending webinar and lab session,118,4,2026-03-21
+196,S1098,Studying for exam and finishing project work,43,22,2026-02-27
+197,S1099,Happy after coding competition success,57,15,2026-02-15
+198,S1099,Happy after coding competition success,26,23,2026-04-22
+199,S1100,Feeling stressed and anxious about assignments,26,17,2026-04-20
+200,S1100,Happy after coding competition success,70,15,2026-05-03
+201,S1101,Motivated for placement preparation and research,18,22,2026-05-13
+202,S1101,Motivated for placement preparation and research,2,12,2026-04-28
+203,S1102,Motivated for placement preparation and research,67,1,2026-03-17
+204,S1102,Feeling stressed and anxious about assignments,7,9,2026-03-10
+205,S1103,Motivated for placement preparation and research,79,8,2026-02-19
+206,S1103,Weekend party with friends and movies,83,30,2026-02-14
+207,S1104,Studying for exam and finishing project work,49,21,2026-03-19
+208,S1104,Motivated for placement preparation and research,109,29,2026-05-08
+209,S1105,Happy after coding competition success,110,3,2026-02-15
+210,S1105,Happy after coding competition success,111,28,2026-05-07
+211,S1106,Weekend party with friends and movies,29,12,2026-04-19
+212,S1106,Motivated for placement preparation and research,12,28,2026-03-25
+213,S1107,Weekend party with friends and movies,110,19,2026-04-22
+214,S1107,Studying for exam and finishing project work,23,6,2026-04-18
+215,S1108,Weekend party with friends and movies,71,29,2026-02-15
+216,S1108,Studying for exam and finishing project work,31,29,2026-04-21
+217,S1109,Happy after coding competition success,42,15,2026-04-04
+218,S1109,Motivated for placement preparation and research,20,0,2026-03-29
+219,S1110,Motivated for placement preparation and research,45,11,2026-05-04
+220,S1110,Happy after coding competition success,30,16,2026-03-20
+221,S1111,Studying for exam and finishing project work,80,8,2026-04-03
+222,S1111,Studying for exam and finishing project work,120,17,2026-03-20
+223,S1112,Feeling stressed and anxious about assignments,19,10,2026-04-04
+224,S1112,Motivated for placement preparation and research,17,2,2026-04-02
+225,S1113,Tired but attending webinar and lab session,86,19,2026-05-04
+226,S1113,Motivated for placement preparation and research,29,13,2026-03-15
+227,S1114,Tired but attending webinar and lab session,19,13,2026-03-24
+228,S1114,Tired but attending webinar and lab session,42,14,2026-04-23
+229,S1115,Feeling stressed and anxious about assignments,26,20,2026-03-02
+230,S1115,Tired but attending webinar and lab session,69,21,2026-03-10
+231,S1116,Feeling stressed and anxious about assignments,39,22,2026-05-14
+232,S1116,Tired but attending webinar and lab session,116,4,2026-04-09
+233,S1117,Feeling stressed and anxious about assignments,83,29,2026-04-26
+234,S1117,Feeling stressed and anxious about assignments,40,2,2026-04-25
+235,S1118,Tired but attending webinar and lab session,92,3,2026-03-08
+236,S1118,Happy after coding competition success,107,28,2026-03-03
+237,S1119,Motivated for placement preparation and research,3,24,2026-03-25
+238,S1119,Weekend party with friends and movies,52,9,2026-04-10
+239,S1120,Motivated for placement preparation and research,119,26,2026-05-05
+240,S1120,Motivated for placement preparation and research,35,4,2026-03-09
+241,S1121,Studying for exam and finishing project work,16,5,2026-02-16
+242,S1121,Tired but attending webinar and lab session,78,8,2026-05-01
+243,S1122,Tired but attending webinar and lab session,78,7,2026-04-30
+244,S1122,Feeling stressed and anxious about assignments,29,21,2026-02-16
+245,S1123,Happy after coding competition success,10,22,2026-04-15
+246,S1123,Feeling stressed and anxious about assignments,64,27,2026-05-01
+247,S1124,Weekend party with friends and movies,91,20,2026-04-01
+248,S1124,Feeling stressed and anxious about assignments,109,12,2026-04-16
+249,S1125,Weekend party with friends and movies,17,5,2026-03-09
+250,S1125,Feeling stressed and anxious about assignments,4,13,2026-02-14
+251,S1126,Happy after coding competition success,52,7,2026-05-09
+252,S1126,Feeling stressed and anxious about assignments,96,6,2026-02-21
+253,S1127,Feeling stressed and anxious about assignments,118,30,2026-04-10
+254,S1127,Tired but attending webinar and lab session,62,22,2026-03-26
+255,S1128,Weekend party with friends and movies,113,7,2026-04-08
+256,S1128,Weekend party with friends and movies,99,1,2026-05-01
+257,S1129,Motivated for placement preparation and research,105,12,2026-03-25
+258,S1129,Weekend party with friends and movies,78,30,2026-04-27
+259,S1130,Tired but attending webinar and lab session,68,16,2026-05-06
+260,S1130,Motivated for placement preparation and research,100,1,2026-04-20
+261,S1131,Studying for exam and finishing project work,57,14,2026-02-18
+262,S1131,Feeling stressed and anxious about assignments,66,17,2026-04-04
+263,S1132,Motivated for placement preparation and research,5,17,2026-04-03
+264,S1132,Tired but attending webinar and lab session,97,20,2026-02-19
+265,S1133,Feeling stressed and anxious about assignments,37,14,2026-04-04
+266,S1133,Happy after coding competition success,99,26,2026-03-21
+267,S1134,Weekend party with friends and movies,21,13,2026-03-22
+268,S1134,Tired but attending webinar and lab session,117,1,2026-05-12
+269,S1135,Tired but attending webinar and lab session,115,4,2026-04-13
+270,S1135,Motivated for placement preparation and research,57,2,2026-04-18
+271,S1136,Studying for exam and finishing project work,23,24,2026-04-28
+272,S1136,Motivated for placement preparation and research,69,4,2026-04-04
+273,S1137,Weekend party with friends and movies,41,14,2026-02-16
+274,S1137,Feeling stressed and anxious about assignments,58,18,2026-03-10
+275,S1138,Weekend party with friends and movies,11,8,2026-03-26
+276,S1138,Motivated for placement preparation and research,83,29,2026-03-05
+277,S1139,Motivated for placement preparation and research,93,3,2026-02-24
+278,S1139,Studying for exam and finishing project work,90,14,2026-05-05
+279,S1140,Happy after coding competition success,10,16,2026-05-14
+280,S1140,Weekend party with friends and movies,93,25,2026-04-19
+281,S1141,Tired but attending webinar and lab session,20,12,2026-04-24
+282,S1141,Weekend party with friends and movies,5,24,2026-03-06
+283,S1142,Happy after coding competition success,72,27,2026-05-08
+284,S1142,Feeling stressed and anxious about assignments,20,27,2026-03-03
+285,S1143,Feeling stressed and anxious about assignments,98,22,2026-02-19
+286,S1143,Weekend party with friends and movies,39,9,2026-04-11
+287,S1144,Happy after coding competition success,80,5,2026-02-28
+288,S1144,Feeling stressed and anxious about assignments,25,0,2026-05-03
+289,S1145,Happy after coding competition success,1,14,2026-04-17
+290,S1145,Weekend party with friends and movies,69,25,2026-02-13
+291,S1146,Tired but attending webinar and lab session,112,15,2026-03-15
+292,S1146,Feeling stressed and anxious about assignments,75,21,2026-04-14
+293,S1147,Weekend party with friends and movies,52,14,2026-02-23
+294,S1147,Tired but attending webinar and lab session,76,0,2026-03-16
+295,S1148,Tired but attending webinar and lab session,35,19,2026-05-04
+296,S1148,Tired but attending webinar and lab session,104,26,2026-03-11
+297,S1149,Studying for exam and finishing project work,23,4,2026-02-20
+298,S1149,Motivated for placement preparation and research,44,1,2026-03-03
+299,S1150,Studying for exam and finishing project work,85,18,2026-05-01
+300,S1150,Happy after coding competition success,42,29,2026-02-24
+301,S1151,Studying for exam and finishing project work,13,13,2026-03-07
+302,S1151,Feeling stressed and anxious about assignments,86,9,2026-05-02
+303,S1152,Motivated for placement preparation and research,88,22,2026-04-30
+304,S1152,Tired but attending webinar and lab session,100,17,2026-03-07
+305,S1153,Weekend party with friends and movies,95,18,2026-03-31
+306,S1153,Studying for exam and finishing project work,11,24,2026-03-23
+307,S1154,Happy after coding competition success,47,28,2026-04-02
+308,S1154,Studying for exam and finishing project work,97,13,2026-04-24
+309,S1155,Studying for exam and finishing project work,37,15,2026-03-02
+310,S1155,Studying for exam and finishing project work,88,27,2026-03-20
+311,S1156,Happy after coding competition success,67,13,2026-04-21
+312,S1156,Feeling stressed and anxious about assignments,89,6,2026-05-02
+313,S1157,Studying for exam and finishing project work,13,18,2026-05-04
+314,S1157,Tired but attending webinar and lab session,11,15,2026-05-12
+315,S1158,Tired but attending webinar and lab session,119,25,2026-05-14
+316,S1158,Happy after coding competition success,54,19,2026-03-25
+317,S1159,Happy after coding competition success,67,18,2026-05-03
+318,S1159,Happy after coding competition success,118,4,2026-05-02
+319,S1160,Tired but attending webinar and lab session,63,16,2026-05-04
+320,S1160,Weekend party with friends and movies,63,25,2026-03-08

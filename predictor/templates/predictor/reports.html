@@ -1,0 +1,291 @@
+{% extends "predictor/base.html" %}
+{% block title %}Reports & Export - DropoutIQ{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    nav, footer, .no-print { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .card { border: 1px solid #ddd !important; background: #fff !important; page-break-inside: avoid; }
+    .stat-card { border: 1px solid #ddd !important; background: #fff !important; }
+    .stat-value, .metric-value { color: #1e3a5f !important; }
+    .card-title, .stat-label, .metric-label { color: #555 !important; }
+    tbody td, thead th { color: #000 !important; }
+    .badge-high   { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fca5a5 !important; }
+    .badge-medium { background: #fef3c7 !important; color: #92400e !important; border: 1px solid #fcd34d !important; }
+    .badge-low    { background: #d1fae5 !important; color: #065f46 !important; border: 1px solid #6ee7b7 !important; }
+    .print-header { display: block !important; }
+    .page-header p { color: #555 !important; }
+  }
+  .print-header {
+    display: none;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #1e3a5f;
+    padding-bottom: 1rem;
+  }
+  .report-section { margin-bottom: 2rem; }
+  .model-row td:first-child { font-weight: 600; }
+  .highlight-best { border-left: 3px solid var(--accent) !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Print header (only shown when printing) -->
+  <div class="print-header">
+    <h1 style="font-size:1.6rem;font-weight:800;color:#1e3a5f;">DropoutIQ - Student Dropout Analysis Report</h1>
+    <p style="color:#555;font-size:.85rem;">Generated on: <strong>{% now "d M Y, H:i" %}</strong> &nbsp;|&nbsp; System: Django + CatBoost + NetworkX</p>
+  </div>
+
+  <div class="page-header fu1 no-print">
+    <div class="tag">Analytics</div>
+    <h1>Reports &amp; Export</h1>
+    <p>Printable summary report of all dataset statistics, model metrics, and risk analysis</p>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap" class="no-print fu2">
+    <button class="btn btn-primary" onclick="window.print()" id="print-btn">Print Print / Save as PDF</button>
+    <a href="/dashboard/" class="btn btn-outline"><- Dashboard</a>
+    <a href="/compare/"   class="btn btn-outline">Model Comparison</a>
+  </div>
+
+  {% if not model_trained %}
+  <div class="alert alert-warning">
+    Models not yet trained. Please <a href="/train/" style="color:var(--warning);font-weight:600">train models first</a> to generate a full report.
+  </div>
+  {% else %}
+
+  <!-- -- Section 1: Dataset Overview ------------------------------------------ -->
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      1. Dataset Overview
+    </h2>
+    <div class="grid-4 fu2">
+      <div class="stat-card" style="--c:var(--accent)">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" style="color:var(--accent)">{{ stats.total }}</div>
+        <div class="stat-sub">Across all departments</div>
+      </div>
+      <div class="stat-card" style="--c:var(--danger)">
+        <div class="stat-label">Dropout Count</div>
+        <div class="stat-value" style="color:var(--danger)">{{ stats.dropout_count }}</div>
+        <div class="stat-sub">Predicted at risk</div>
+      </div>
+      <div class="stat-card" style="--c:var(--success)">
+        <div class="stat-label">Retained</div>
+        <div class="stat-value" style="color:var(--success)">{{ stats.retained_count }}</div>
+        <div class="stat-sub">Low/Medium risk</div>
+      </div>
+      <div class="stat-card" style="--c:var(--warning)">
+        <div class="stat-label">Dropout Rate</div>
+        <div class="stat-value" style="color:var(--warning)">{{ stats.dropout_rate }}%</div>
+        <div class="stat-sub">Overall</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="stat-card" style="--c:var(--accent2)">
+        <div class="stat-label">Average CGPA</div>
+        <div class="stat-value" style="color:var(--accent2)">{{ stats.avg_cgpa }}</div>
+        <div class="stat-sub">All students</div>
+      </div>
+      <div class="stat-card" style="--c:var(--accent3)">
+        <div class="stat-label">Average Attendance</div>
+        <div class="stat-value" style="color:var(--accent3)">{{ stats.avg_attendance }}%</div>
+        <div class="stat-sub">All students</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- -- Section 2: Department Breakdown -------------------------------------- -->
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      2. Department-wise Dropout Analysis
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Total</th>
+            <th>Dropouts</th>
+            <th>Dropout Rate</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in stats.dept_stats %}
+          <tr>
+            <td><strong>{{ dept.department }}</strong></td>
+            <td>{{ dept.total }}</td>
+            <td>{{ dept.dropout_count }}</td>
+            <td>{{ dept.rate }}%</td>
+            <td>
+              {% if dept.rate > 25 %}
+                <span class="badge badge-high">High</span>
+              {% elif dept.rate > 15 %}
+                <span class="badge badge-medium">Medium</span>
+              {% else %}
+                <span class="badge badge-low">Low</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- -- Section 3: ML Model Comparison -------------------------------------- -->
+  {% if model_results %}
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      3. ML Model Performance Comparison
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1 Score</th>
+            <th>ROC-AUC</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, m in model_results.items %}
+          {% if name != "best_model" and name != "feature_cols" %}
+          <tr {% if name == model_results.best_model %}class="highlight-best"{% endif %}>
+            <td>{{ name }}</td>
+            <td>{{ m.accuracy }}%</td>
+            <td>{{ m.precision }}%</td>
+            <td>{{ m.recall }}%</td>
+            <td><strong>{{ m.f1 }}%</strong></td>
+            <td>{{ m.roc_auc }}%</td>
+            <td>
+              {% if name == model_results.best_model %}
+              <span class="badge" style="background:rgba(59,130,246,.15);color:var(--accent);border:1px solid rgba(59,130,246,.3)">* Best</span>
+              {% else %}
+              <span style="color:var(--muted);font-size:.75rem">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.6rem">
+      Best model: <strong style="color:var(--accent)">{{ model_results.best_model }}</strong> &nbsp;&middot;&nbsp; Selection criterion: CatBoost preferred if within 3% F1 of top model.
+    </p>
+  </div>
+  {% endif %}
+
+  <!-- -- Section 4: High Risk Students --------------------------------------- -->
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      4. High-Risk Students (Top 30)
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>CGPA</th>
+            <th>Attendance</th>
+            <th>Dropout Prob.</th>
+            <th>Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stats.risk_data %}
+          {% if s.risk_level == 'High Risk' %}
+          <tr>
+            <td class="mono">{{ s.student_id }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ s.year }}</td>
+            <td>{{ s.cgpa }}</td>
+            <td>{{ s.attendance }}%</td>
+            <td><strong>{{ s.dropout_prob }}%</strong></td>
+            <td><span class="badge badge-high">High Risk</span></td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- -- Section 5: Recent Predictions --------------------------------------- -->
+  {% if recent_preds %}
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      5. Recent Individual Predictions
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Dropout Prob.</th>
+            <th>Risk Level</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in recent_preds %}
+          <tr>
+            <td class="mono">{{ p.student_id }}</td>
+            <td>{{ p.dropout_probability }}%</td>
+            <td>
+              {% if p.risk_level == 'High Risk' %}
+                <span class="badge badge-high">High</span>
+              {% elif p.risk_level == 'Medium Risk' %}
+                <span class="badge badge-medium">Medium</span>
+              {% else %}
+                <span class="badge badge-low">Low</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:.8rem">{{ p.created_at|date:"d M Y H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- -- Section 6: Emotion Profile ------------------------------------------ -->
+  {% if stats.emotion_means %}
+  <div class="report-section">
+    <h2 style="font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">
+      6. Average Emotion Profile
+    </h2>
+    <div class="grid-3">
+      {% for key, val in stats.emotion_means.items %}
+      <div class="metric-card">
+        <div class="metric-value" style="font-size:1.6rem;color:var(--accent)">{{ val }}%</div>
+        <div class="metric-label">{{ key|capfirst }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- -- Footer note ---------------------------------------------------------- -->
+  <div class="card" style="text-align:center;padding:1rem;margin-top:1rem" id="report-footer">
+    <p style="font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.08em">
+      DROPOUTIQ &nbsp;&middot;&nbsp; STUDENT DROPOUT PREDICTION SYSTEM
+      &nbsp;&middot;&nbsp; DJANGO + SCIKIT-LEARN + CATBOOST + NETWORKX
+      &nbsp;&middot;&nbsp; {% now "d M Y" %}
+    </p>
+  </div>
+
+  {% endif %}{# model_trained #}
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "predictor/base.html" %}
+{% block title %}Train Models - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Machine Learning</div>
+    <h1>Model Training &amp; Evaluation</h1>
+    <p>Train all classifiers on the 9-source student dataset and inspect full evaluation metrics</p>
+  </div>
+
+  <div class="grid-2 fu2">
+    <div class="card">
+      <div class="card-title">Dataset Summary</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(30,45,74,.5)"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">1000 students across 8 departments</span></div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(30,45,74,.5)"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">9 feature source CSV files</span></div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(30,45,74,.5)"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">~35 engineered features</span></div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(30,45,74,.5)"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">80 / 20 train-test split (stratified)</span></div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(30,45,74,.5)"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">Domain-informed dropout target</span></div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0"><span style="color:var(--accent);font-size:.7rem">></span><span style="font-size:.87rem;color:var(--text2)">5 classifiers trained &amp; compared</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Models to Train</div>
+      <div id="modelList" style="display:flex;flex-direction:column;gap:.5rem">
+        {% for m in model_list %}
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border)">
+          <div id="dot{{ forloop.counter }}" style="width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .3s"></div>
+          <span style="font-size:.875rem">{{ m }}</span>
+          <span id="status{{ forloop.counter }}" style="margin-left:auto;font-family:var(--mono);font-size:.65rem;color:var(--muted)">waiting</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card fu3">
+    <div class="card-title">Training Console</div>
+    <div id="log" style="font-family:var(--mono);font-size:.78rem;color:var(--muted);background:var(--bg);padding:1rem;border-radius:var(--radius-sm);min-height:130px;white-space:pre-line;line-height:1.8;border:1px solid var(--border)">
+      Ready - click <strong style="color:var(--text)">Start Training</strong> to begin.</div>
+    <div style="display:flex;gap:.75rem;margin-top:1.1rem;align-items:center;flex-wrap:wrap">
+      <button id="trainBtn" class="btn btn-primary" onclick="startTraining()">> Start Training</button>
+      <a href="/dashboard/" id="dashLink" class="btn btn-outline" style="display:none">View Dashboard -></a>
+      <a href="/compare/"   id="cmpLink"  class="btn btn-outline" style="display:none">Compare Models -></a>
+      <div id="spin" style="display:none"><div class="spinner"></div></div>
+      <span id="elapsed" style="font-family:var(--mono);font-size:.75rem;color:var(--muted);display:none"></span>
+    </div>
+  </div>
+
+  <div id="resultsSection" style="display:none;margin-top:1.5rem">
+    <h2 style="font-family:var(--display);font-size:1.35rem;font-weight:800;letter-spacing:-.02em;margin-bottom:1rem">Evaluation Results</h2>
+    <div id="metricsGrid" class="grid-2"></div>
+    <div id="cmSection"   style="margin-top:1.25rem"></div>
+    <div id="fiSection"   style="margin-top:1.25rem"></div>
+  </div>
+</div>
+
+<script>
+let timer, secs=0;
+const modelNames = ['Random Forest','Gradient Boosting','Logistic Regression','AdaBoost','CatBoost'];
+const steps = [
+  '> Loading 9 CSV dataset files...',
+  '> Merging on student_id key...',
+  '> Engineering domain-based dropout score target...',
+  '> Encoding categorical features (gender, hostel, scholarship)...',
+  '> One-hot encoding department column...',
+  '> Splitting: 80% train / 20% test (stratified)...',
+  '> [1/5] Training Random Forest (150 estimators, balanced weights)...',
+  '> [2/5] Training Gradient Boosting (150 estimators, lr=0.08)...',
+  '> [3/5] Training Logistic Regression (L2, balanced weights)...',
+  '> [4/5] Training AdaBoost (150 estimators)...',
+  '> [5/5] Training CatBoost (150 iterations, class weights)...',
+  '> Computing Accuracy, Precision, Recall, F1, ROC-AUC...',
+  '> Generating confusion matrices...',
+  '> Saving best model to disk...',
+];
+
+async function startTraining() {
+  const btn=document.getElementById('trainBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Training...';
+  document.getElementById('spin').style.display='none';
+  document.getElementById('elapsed').style.display='inline';
+  const log=document.getElementById('log'); log.textContent='';
+  secs=0; timer=setInterval(()=>{ document.getElementById('elapsed').textContent=`${++secs}s elapsed`; },1000);
+
+  for(let i=0;i<steps.length;i++){
+    await delay(350+Math.random()*250);
+    log.textContent+=steps[i]+'\n'; log.scrollTop=log.scrollHeight;
+    const mi=Math.floor((i-6)/1); if(mi>=0&&mi<5){
+      const d=document.getElementById(`dot${mi+1}`);
+      const s=document.getElementById(`status${mi+1}`);
+      if(d) d.style.background='var(--warning)';
+      if(s) s.textContent='training';
+    }
+  }
+
+  try {
+    const res=await fetch('/api/train/',{method:'POST'});
+    const data=await res.json();
+    clearInterval(timer);
+    if(data.error){ log.textContent+='\nERROR Error: '+data.error; btn.disabled=false; btn.textContent='Retry'; return; }
+
+    log.textContent+=`\nOK Training complete in ${secs}s\n> Best model: ${data.best_model}`;
+    modelNames.forEach((_,i)=>{
+      const d=document.getElementById(`dot${i+1}`);
+      const s=document.getElementById(`status${i+1}`);
+      const name=modelNames[i];
+      const m=data.results[name];
+      if(d) d.style.background='var(--success)';
+      if(s&&m) s.textContent=`F1 ${m.f1}%`;
+    });
+
+    // Metrics grid
+    const grid=document.getElementById('metricsGrid'); grid.innerHTML='';
+    const cmg=document.createElement('div'); cmg.innerHTML='<h3 style="font-family:var(--display);font-size:1.1rem;font-weight:700;margin-bottom:.75rem">Confusion Matrices</h3>'; cmg.style.marginTop='0';
+    const cmWrap=document.createElement('div'); cmWrap.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:1rem';
+    const fiWrap=document.createElement('div'); fiWrap.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:1rem';
+    document.getElementById('cmSection').innerHTML='<h3 style="font-family:var(--display);font-size:1.1rem;font-weight:700;margin-bottom:.75rem">Confusion Matrices</h3>';
+    document.getElementById('fiSection').innerHTML='<h3 style="font-family:var(--display);font-size:1.1rem;font-weight:700;margin-bottom:.75rem">Feature Importances</h3>';
+    document.getElementById('cmSection').appendChild(cmWrap);
+    document.getElementById('fiSection').appendChild(fiWrap);
+
+    for(const [name,m] of Object.entries(data.results)){
+      const isBest=name===data.best_model;
+      grid.innerHTML+=`<div class="card" style="border-color:${isBest?'var(--accent)':'var(--border)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title" style="margin:0">${name}</div>
+          ${isBest?'<span class="badge" style="background:rgba(59,130,246,.2);color:var(--accent);border-color:rgba(59,130,246,.4)">* Best</span>':''}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.75rem">
+          ${[['Accuracy',m.accuracy,'var(--accent)'],['F1-Score',m.f1,'var(--success)'],['ROC-AUC',m.roc_auc,'var(--accent3)']].map(([l,v,c])=>`
+          <div class="metric-card"><div class="metric-value" style="color:${c};font-size:1.5rem">${v}%</div><div class="metric-label">${l}</div></div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem">
+          ${[['Precision',m.precision,'var(--accent2)'],['Recall',m.recall,'var(--warning)']].map(([l,v,c])=>`
+          <div class="metric-card"><div class="metric-value" style="color:${c};font-size:1.5rem">${v}%</div><div class="metric-label">${l}</div></div>`).join('')}
+        </div>
+      </div>`;
+
+      if(m.confusion_matrix_img){
+        const d=document.createElement('div'); d.className='card'; d.style.textAlign='center';
+        d.innerHTML=`<div class="card-title">${name}</div><img src="data:image/png;base64,${m.confusion_matrix_img}" style="width:100%;border-radius:8px">`;
+        cmWrap.appendChild(d);
+      }
+      if(m.feature_importance_img){
+        const d=document.createElement('div'); d.className='card'; d.style.textAlign='center';
+        d.innerHTML=`<div class="card-title">${name}</div><img src="data:image/png;base64,${m.feature_importance_img}" style="width:100%;border-radius:8px">`;
+        fiWrap.appendChild(d);
+      }
+    }
+    document.getElementById('resultsSection').style.display='block';
+    document.getElementById('dashLink').style.display='inline-flex';
+    document.getElementById('cmpLink').style.display='inline-flex';
+    btn.innerHTML='Retrain Models'; btn.disabled=false;
+  } catch(e){ clearInterval(timer); log.textContent+='\nERROR '+e.message; btn.disabled=false; btn.textContent='Retry'; }
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+</script>
+{% endblock %}

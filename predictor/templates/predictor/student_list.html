@@ -1,0 +1,122 @@
+{% extends "predictor/base.html" %}
+{% block title %}Students - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Student Records</div>
+    <h1>Student Risk List</h1>
+    <p>{{ total }} record{{ total|pluralize }} - filter by risk level, department, or search by ID</p>
+  </div>
+
+  {% if not model_trained %}
+  <div class="alert alert-warning">Models not trained yet. <a href="/train/" style="color:var(--accent)">Train first -></a></div>
+  {% else %}
+
+  <!-- Filters -->
+  <div class="card fu2" style="margin-bottom:1.25rem">
+    <form method="get" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0;min-width:150px">
+        <label>Risk Level</label>
+        <select name="risk" onchange="this.form.submit()">
+          <option value="all"        {% if risk_filter == 'all'        %}selected{% endif %}>All Levels</option>
+          <option value="High Risk"  {% if risk_filter == 'High Risk'  %}selected{% endif %}>High Risk</option>
+          <option value="Medium Risk"{% if risk_filter == 'Medium Risk'%}selected{% endif %}>Medium Risk</option>
+          <option value="Low Risk"   {% if risk_filter == 'Low Risk'   %}selected{% endif %}>Low Risk</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:150px">
+        <label>Department</label>
+        <select name="dept" onchange="this.form.submit()">
+          <option value="all" {% if dept_filter == 'all' %}selected{% endif %}>All Depts</option>
+          {% for d in departments %}
+          <option value="{{ d }}" {% if dept_filter == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;flex:1;min-width:200px">
+        <label>Search</label>
+        <input type="text" name="q" value="{{ search }}" placeholder="Student ID or department...">
+      </div>
+      <button type="submit" class="btn btn-outline" style="margin-bottom:0">Filter</button>
+      <a href="/students/" class="btn btn-outline" style="margin-bottom:0">Reset</a>
+    </form>
+  </div>
+
+  <!-- Risk summary badges -->
+  <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap" class="fu3">
+    <a href="/students/?risk=High+Risk"   class="badge badge-high"   style="text-decoration:none;padding:.35rem .9rem;cursor:pointer">* High Risk</a>
+    <a href="/students/?risk=Medium+Risk" class="badge badge-medium" style="text-decoration:none;padding:.35rem .9rem;cursor:pointer">* Medium Risk</a>
+    <a href="/students/?risk=Low+Risk"    class="badge badge-low"    style="text-decoration:none;padding:.35rem .9rem;cursor:pointer">* Low Risk</a>
+    <span style="color:var(--muted);font-size:.78rem;align-self:center">Showing {{ total }} student{{ total|pluralize }}</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap fu4">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>CGPA</th>
+          <th>Attendance</th>
+          <th>Dropout Prob.</th>
+          <th>Risk Level</th>
+          <th>Label</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="mono" style="color:var(--accent);font-size:.8rem">{{ s.student_id }}</td>
+          <td style="font-size:.85rem">{{ s.department }}</td>
+          <td class="mono" style="font-size:.8rem;color:var(--muted)">Y{{ s.year }}</td>
+          <td>
+            <span class="mono" style="font-size:.82rem;color:{% if s.cgpa < 5 %}var(--danger){% elif s.cgpa < 7 %}var(--warning){% else %}var(--success){% endif %}">
+              {{ s.cgpa }}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.45rem">
+              <div class="prog" style="width:52px">
+                <div class="prog-fill" style="width:{{ s.attendance }}%;background:{% if s.attendance < 65 %}var(--danger){% elif s.attendance < 80 %}var(--warning){% else %}var(--success){% endif %}"></div>
+              </div>
+              <span class="mono" style="font-size:.76rem">{{ s.attendance }}%</span>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.45rem">
+              <div class="prog" style="width:52px">
+                <div class="prog-fill" style="width:{{ s.dropout_prob }}%;background:{% if s.dropout_prob > 70 %}var(--danger){% elif s.dropout_prob > 40 %}var(--warning){% else %}var(--success){% endif %}"></div>
+              </div>
+              <span class="mono" style="font-size:.76rem">{{ s.dropout_prob }}%</span>
+            </div>
+          </td>
+          <td>
+            {% if s.risk_level == 'High Risk' %}
+              <span class="badge badge-high">* High</span>
+            {% elif s.risk_level == 'Medium Risk' %}
+              <span class="badge badge-medium">* Med</span>
+            {% else %}
+              <span class="badge badge-low">* Low</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="mono" style="font-size:.72rem;color:{% if s.dropout %}var(--danger){% else %}var(--success){% endif %}">
+              {% if s.dropout %}Dropout{% else %}Retained{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align:center;color:var(--muted);padding:3rem">
+            No students match the current filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

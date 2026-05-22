@@ -1,0 +1,288 @@
+{% extends "predictor/base.html" %}
+{% block title %}Friend Graph - DropoutIQ{% endblock %}
+{% block extra_head %}
+<style>
+  #graphCanvas { width:100%; height:500px; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border); }
+  .graph-edge  { stroke:#1e3a5f; stroke-width:1; stroke-opacity:.45 }
+  .graph-label { font-family:'Space Mono',monospace; font-size:7px; fill:#94a3b8; pointer-events:none }
+  .legend-dot  { width:11px;height:11px;border-radius:50%;display:inline-block;flex-shrink:0 }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Social Network Analysis</div>
+    <h1>Friend Graph Analysis</h1>
+    <p>NetworkX-powered friendship network &mdash; community detection + social influence (betweenness centrality)</p>
+  </div>
+
+  {% if graph_stats %}
+
+  <!-- -- Stats row --------------------------------------------------------- -->
+  <div class="grid-4 fu2">
+    <div class="stat-card" style="--c:var(--accent)">
+      <div class="stat-label">Network Nodes</div>
+      <div class="stat-value" style="color:var(--accent)">{{ graph_stats.num_nodes }}</div>
+      <div class="stat-sub">Students in graph</div>
+    </div>
+    <div class="stat-card" style="--c:var(--accent2)">
+      <div class="stat-label">Friendships</div>
+      <div class="stat-value" style="color:var(--accent2)">{{ graph_stats.num_edges }}</div>
+      <div class="stat-sub">Graph edges</div>
+    </div>
+    <div class="stat-card" style="--c:var(--warning)">
+      <div class="stat-label">Communities</div>
+      <div class="stat-value" style="color:var(--warning)">{{ graph_stats.num_communities }}</div>
+      <div class="stat-sub">Detected (Greedy Modularity)</div>
+    </div>
+    <div class="stat-card" style="--c:var(--success)">
+      <div class="stat-label">Avg Degree</div>
+      <div class="stat-value" style="color:var(--success)">{{ graph_stats.avg_degree }}</div>
+      <div class="stat-sub">Connections / student</div>
+    </div>
+  </div>
+
+  <!-- -- Toggle row -------------------------------------------------------- -->
+  <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap" class="fu2">
+    <button class="btn btn-outline" id="btnColourRisk" onclick="setColourMode('risk')" style="font-size:.8rem;padding:.4rem 1rem">
+      Colour by Risk
+    </button>
+    <button class="btn btn-primary" id="btnColourComm" onclick="setColourMode('community')" style="font-size:.8rem;padding:.4rem 1rem">
+      Colour by Community
+    </button>
+    <span style="margin-left:auto;font-family:var(--mono);font-size:.7rem;color:var(--muted);align-self:center">
+      Isolated nodes: {{ graph_stats.isolated_count }}
+    </span>
+  </div>
+
+  <!-- -- Graph canvas ------------------------------------------------------ -->
+  <div class="card fu3" style="padding:1rem;margin-bottom:1.25rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
+      <div class="card-title" style="margin:0">Interactive Friend Network (sampled)</div>
+      <div id="legend" style="display:flex;gap:.9rem;flex-wrap:wrap;font-size:.75rem;align-items:center"></div>
+    </div>
+    <svg id="graphCanvas"></svg>
+  </div>
+
+  <!-- -- Bottom panels ----------------------------------------------------- -->
+  <div class="grid-2 fu4">
+    <!-- Degree distribution -->
+    <div class="card">
+      <div class="card-title">Degree Distribution</div>
+      <div class="chart-box"><canvas id="degreeChart"></canvas></div>
+    </div>
+
+    <!-- Top influencers -->
+    <div class="card">
+      <div class="card-title">Top Social Influencers (Betweenness Centrality)</div>
+      <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.25rem">
+        {% for inf in graph_stats.top_influencers %}
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.4rem .75rem;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <span style="font-size:.68rem;color:var(--muted);font-family:var(--mono);width:18px;text-align:right">{{ forloop.counter }}.</span>
+          <span class="mono" style="font-size:.82rem;color:var(--accent);flex:1">{{ inf.id }}</span>
+          <span class="badge badge-medium" style="font-size:.62rem">BC {{ inf.centrality }}</span>
+        </div>
+        {% empty %}
+        <p style="color:var(--muted);font-size:.83rem">No influencer data available</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- -- Most connected students -------------------------------------------- -->
+  <div class="card fu4">
+    <div class="card-title">Most Connected Students (Top Degree)</div>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+      {% for s in graph_stats.top_connected %}
+      <div style="padding:.35rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-family:var(--mono);font-size:.72rem;color:var(--accent)">
+        {{ s }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  <div class="alert alert-warning">Friend graph data not available. Please ensure <code>datasets/friends_graph.csv</code> exists and models are trained.</div>
+  {% endif %}
+</div>
+
+<script>
+const graphData  = {{ graph_stats_json|safe }};
+const riskMap    = {{ risk_map_json|safe }};
+const communityMap = (graphData.community_map) || {};
+
+// -- Community colour palette -------------------------------------------------
+const COMM_COLOURS = [
+  '#3b82f6','#06b6d4','#8b5cf6','#10b981','#f59e0b',
+  '#ef4444','#ec4899','#14b8a6','#f97316','#84cc16',
+];
+function commColour(cid){ return COMM_COLOURS[cid % COMM_COLOURS.length]; }
+
+const RISK_COLOURS = {
+  'High Risk':   '#ef4444',
+  'Medium Risk': '#f59e0b',
+  'Low Risk':    '#10b981',
+  '_unknown':    '#475569',
+};
+
+let colourMode = 'community';   // 'risk' | 'community'
+
+// -- Build graph elements -----------------------------------------------------
+(function(){
+  const svg = document.getElementById('graphCanvas');
+  if(!svg || !graphData.nodes) return;
+  const W = svg.clientWidth || 750, H = 500;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const nodes = graphData.nodes.slice(0,90).map(n => ({
+    id: n.id, deg: n.connections, comm: n.community || 0,
+    x: Math.random()*W*.8+W*.1,
+    y: Math.random()*H*.8+H*.1,
+    vx:0, vy:0,
+  }));
+  const nodeIdx = {};
+  nodes.forEach((n,i) => nodeIdx[n.id]=i);
+
+  const edges = (graphData.edges||[])
+    .filter(e => nodeIdx[e.source]!==undefined && nodeIdx[e.target]!==undefined)
+    .slice(0,200);
+
+  // Edge group
+  const edgeGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+  const edgeEls = edges.map(e => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('class','graph-edge');
+    edgeGroup.appendChild(line);
+    return {el:line, s:nodeIdx[e.source], t:nodeIdx[e.target]};
+  });
+  svg.appendChild(edgeGroup);
+
+  // Node group
+  const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+  const nodeCircles = [];
+  nodes.forEach(n => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    const r = 4 + Math.min(n.deg, 10) * 1.1;
+    c.setAttribute('r', r);
+    c.style.cursor = 'pointer';
+    const title = document.createElementNS('http://www.w3.org/2000/svg','title');
+    title.textContent = `${n.id} | ${riskMap[n.id]||'Unknown'} | Community: ${n.comm} | Degree: ${n.deg}`;
+    g.appendChild(c); g.appendChild(title);
+    nodeGroup.appendChild(g);
+    nodeCircles.push({el:g, circle:c, n});
+  });
+  svg.appendChild(nodeGroup);
+
+  // Colour function
+  window._recolour = function(){
+    nodeCircles.forEach(({circle, n}) => {
+      let col;
+      if(colourMode==='community'){
+        col = commColour(n.comm);
+      } else {
+        const risk = riskMap[n.id];
+        col = RISK_COLOURS[risk] || RISK_COLOURS['_unknown'];
+      }
+      circle.setAttribute('fill', col);
+      circle.setAttribute('fill-opacity','0.85');
+      circle.setAttribute('stroke', col);
+      circle.setAttribute('stroke-width','1.5');
+      circle.setAttribute('stroke-opacity','0.5');
+    });
+    _updateLegend();
+  };
+
+  // Force simulation
+  const K=75, GRAVITY=0.018, REPEL=1600;
+  function tick(){
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[j].x-nodes[i].x, dy=nodes[j].y-nodes[i].y;
+        const dist=Math.sqrt(dx*dx+dy*dy)||1;
+        const f=REPEL/(dist*dist);
+        nodes[i].vx-=f*dx/dist; nodes[i].vy-=f*dy/dist;
+        nodes[j].vx+=f*dx/dist; nodes[j].vy+=f*dy/dist;
+      }
+    }
+    edgeEls.forEach(({s,t})=>{
+      const dx=nodes[t].x-nodes[s].x, dy=nodes[t].y-nodes[s].y;
+      const dist=Math.sqrt(dx*dx+dy*dy)||1;
+      const f=(dist-K)*0.05;
+      nodes[s].vx+=f*dx/dist; nodes[s].vy+=f*dy/dist;
+      nodes[t].vx-=f*dx/dist; nodes[t].vy-=f*dy/dist;
+    });
+    nodes.forEach(n=>{
+      n.vx+=(W/2-n.x)*GRAVITY; n.vy+=(H/2-n.y)*GRAVITY;
+      n.vx*=0.82; n.vy*=0.82;
+      n.x+=n.vx; n.y+=n.vy;
+      n.x=Math.max(10,Math.min(W-10,n.x)); n.y=Math.max(10,Math.min(H-10,n.y));
+    });
+    nodeCircles.forEach(({el,n})=>el.setAttribute('transform',`translate(${n.x},${n.y})`));
+    edgeEls.forEach(({el,s,t})=>{
+      el.setAttribute('x1',nodes[s].x); el.setAttribute('y1',nodes[s].y);
+      el.setAttribute('x2',nodes[t].x); el.setAttribute('y2',nodes[t].y);
+    });
+  }
+  let frame=0;
+  function loop(){ tick(); if(++frame<250) requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+  _recolour();
+})();
+
+// -- Legend -------------------------------------------------------------------
+function _updateLegend(){
+  const legend = document.getElementById('legend');
+  legend.innerHTML='';
+  if(colourMode==='community'){
+    const numComm = graphData.num_communities || 0;
+    const shown = Math.min(numComm, 6);
+    for(let i=0;i<shown;i++){
+      legend.innerHTML += `<span style="display:flex;align-items:center;gap:.35rem"><span class="legend-dot" style="background:${COMM_COLOURS[i%COMM_COLOURS.length]}"></span>Group ${i+1}</span>`;
+    }
+    if(numComm>6) legend.innerHTML+=`<span style="color:var(--muted);font-size:.7rem">+${numComm-6} more</span>`;
+  } else {
+    [['High Risk','#ef4444'],['Medium Risk','#f59e0b'],['Low Risk','#10b981'],['Unknown','#475569']].forEach(([l,c])=>{
+      legend.innerHTML+=`<span style="display:flex;align-items:center;gap:.35rem"><span class="legend-dot" style="background:${c}"></span>${l}</span>`;
+    });
+  }
+}
+
+function setColourMode(mode){
+  colourMode=mode;
+  document.getElementById('btnColourRisk').className = mode==='risk' ? 'btn btn-primary' : 'btn btn-outline';
+  document.getElementById('btnColourComm').className = mode==='community' ? 'btn btn-primary' : 'btn btn-outline';
+  document.getElementById('btnColourRisk').style.cssText='font-size:.8rem;padding:.4rem 1rem';
+  document.getElementById('btnColourComm').style.cssText='font-size:.8rem;padding:.4rem 1rem';
+  if(window._recolour) window._recolour();
+}
+
+// -- Degree distribution chart -------------------------------------------------
+(function(){
+  const nodes=graphData.nodes||[];
+  const buckets={};
+  nodes.forEach(n=>{ const b=Math.min(n.connections,10); buckets[b]=(buckets[b]||0)+1; });
+  const keys=Object.keys(buckets).sort((a,b)=>+a-+b);
+  new Chart(document.getElementById('degreeChart'),{
+    type:'bar',
+    data:{
+      labels:keys.map(k=>+k===10?'10+':k+' friends'),
+      datasets:[{
+        label:'Students',
+        data:keys.map(k=>buckets[k]),
+        backgroundColor:'rgba(59,130,246,.75)',
+        borderColor:'#3b82f6',borderWidth:1,borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#1e2d4a'}},
+        y:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}}
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

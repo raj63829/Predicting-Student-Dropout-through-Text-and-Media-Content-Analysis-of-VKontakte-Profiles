@@ -1,0 +1,152 @@
+{% extends "predictor/base.html" %}
+{% block title %}Model Comparison - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Model Evaluation</div>
+    <h1>Model Comparison</h1>
+    <p>Side-by-side benchmarking of all trained classifiers across 5 performance metrics</p>
+  </div>
+
+  {% if not model_results %}
+  <div class="alert alert-warning">No trained models found. <a href="/train/" style="color:var(--accent)">Train models first -></a></div>
+  {% else %}
+
+  <!-- Model cards -->
+  <div id="modelCards" class="grid-2 fu1" style="margin-bottom:1.5rem"></div>
+
+  <!-- Charts -->
+  <div class="grid-2 fu2">
+    <div class="card">
+      <div class="card-title">Grouped Bar - All Metrics per Model</div>
+      <div class="chart-box" style="height:300px"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Line Graph - Metric Trend across Models</div>
+      <div class="chart-box" style="height:300px"><canvas id="lineChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2 fu3">
+    <div class="card">
+      <div class="card-title">Radar - Multi-Metric Profile</div>
+      <div class="chart-box" style="height:320px"><canvas id="radarChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">ROC-AUC Comparison</div>
+      <div class="chart-box" style="height:320px"><canvas id="aucChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card fu4">
+    <div class="card-title">Performance Summary Table</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th></th></tr></thead>
+        <tbody id="compTable"></tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const models = {{ model_results_json|safe }};
+const best   = models.best_model || '';
+const names  = Object.keys(models).filter(k=>k!=='best_model'&&k!=='feature_cols');
+const colors = ['#3b82f6','#06b6d4','#10b981','#f59e0b','#8b5cf6','#ec4899'];
+const metrics = ['accuracy','precision','recall','f1','roc_auc'];
+const mlabels = ['Accuracy','Precision','Recall','F1-Score','ROC-AUC'];
+
+Chart.defaults.color='#64748b';
+Chart.defaults.borderColor='#1e2d4a';
+
+// Model cards
+const grid=document.getElementById('modelCards');
+if(grid){
+  names.forEach((name,i)=>{
+    const m=models[name], isBest=name===best;
+    grid.innerHTML+=`<div class="card" style="border-color:${isBest?colors[i]:'var(--border)'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">${name}</div>
+        ${isBest?`<span class="badge" style="background:rgba(59,130,246,.15);color:var(--accent);border-color:rgba(59,130,246,.35)">* Best Model</span>`:''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.5rem">
+        ${[['Accuracy',m.accuracy,colors[i]],['F1-Score',m.f1,'#10b981'],['ROC-AUC',m.roc_auc,'#8b5cf6']].map(([l,v,c])=>`
+        <div class="metric-card"><div class="metric-value" style="color:${c};font-size:1.5rem">${v}%</div><div class="metric-label">${l}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem">
+        ${[['Precision',m.precision,'#06b6d4'],['Recall',m.recall,'#f59e0b']].map(([l,v,c])=>`
+        <div class="metric-card"><div class="metric-value" style="color:${c};font-size:1.5rem">${v}%</div><div class="metric-label">${l}</div></div>`).join('')}
+      </div>
+    </div>`;
+  });
+}
+
+// Bar chart (metrics as x-axis, models as datasets)
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{labels:names,datasets:metrics.map((m,i)=>({
+    label:mlabels[i],
+    data:names.map(n=>models[n][m]),
+    backgroundColor:colors[i]+'cc',borderColor:colors[i],borderWidth:1,borderRadius:4
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}},y:{min:0,max:100,ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}}}}
+});
+
+// Line chart (models as x-axis, metrics as datasets)
+new Chart(document.getElementById('lineChart'),{
+  type:'line',
+  data:{labels:names,datasets:metrics.map((m,i)=>({
+    label:mlabels[i],
+    data:names.map(n=>models[n][m]),
+    borderColor:colors[i],backgroundColor:colors[i]+'18',borderWidth:2.5,
+    pointBackgroundColor:colors[i],pointRadius:5,fill:false,tension:.3
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}},y:{min:0,max:100,ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}}}}
+});
+
+// Radar
+new Chart(document.getElementById('radarChart'),{
+  type:'radar',
+  data:{labels:mlabels,datasets:names.map((n,i)=>({
+    label:n,
+    data:metrics.map(m=>models[n][m]),
+    backgroundColor:colors[i]+'20',borderColor:colors[i],borderWidth:2,
+    pointBackgroundColor:colors[i],pointRadius:4
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,angleLines:{color:'#1e2d4a'},grid:{color:'#1e2d4a'},pointLabels:{color:'#94a3b8',font:{size:11}},ticks:{color:'#64748b',backdropColor:'transparent'}}},plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}}}
+});
+
+// AUC horizontal bar
+new Chart(document.getElementById('aucChart'),{
+  type:'bar',
+  data:{labels:names,datasets:[{
+    label:'ROC-AUC %',
+    data:names.map(n=>models[n].roc_auc),
+    backgroundColor:names.map((n,i)=>colors[i]+'bb'),
+    borderColor:names.map((n,i)=>colors[i]),borderWidth:1,
+    borderRadius:5,indexAxis:'y'
+  }]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{min:0,max:100,ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}}}}
+});
+
+// Table
+const tbody=document.getElementById('compTable');
+if(tbody){
+  names.forEach((name,i)=>{
+    const m=models[name], isBest=name===best;
+    tbody.innerHTML+=`<tr>
+      <td style="font-weight:600;color:${isBest?colors[0]:'var(--text2)'}">${name}</td>
+      <td class="mono">${m.accuracy}%</td>
+      <td class="mono">${m.precision}%</td>
+      <td class="mono">${m.recall}%</td>
+      <td class="mono" style="color:var(--success);font-weight:700">${m.f1}%</td>
+      <td class="mono" style="color:var(--accent3)">${m.roc_auc}%</td>
+      <td>${isBest?'<span class="badge" style="background:rgba(59,130,246,.15);color:var(--accent);border-color:rgba(59,130,246,.3)">* Best</span>':'<span style="color:var(--muted2);font-size:.78rem">-</span>'}</td>
+    </tr>`;
+  });
+}
+</script>
+{% endblock %}

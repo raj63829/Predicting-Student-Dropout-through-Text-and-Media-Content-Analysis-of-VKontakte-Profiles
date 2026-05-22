@@ -1,0 +1,202 @@
+{% extends "predictor/base.html" %}
+{% block title %}Dashboard - DropoutIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header fu1">
+    <div class="tag">Analytics</div>
+    <h1>Analytics Dashboard</h1>
+    <p>Population-level dropout risk, emotion distribution, and model performance at a glance</p>
+  </div>
+
+  {% if not model_trained %}
+  <div class="alert alert-warning">Models not trained yet. <a href="/train/" style="color:var(--accent)">Train models first -></a></div>
+  {% else %}
+
+  <!-- KPI row -->
+  <div class="grid-4 fu1">
+    <div class="stat-card" style="--c:var(--accent)">
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value" style="color:var(--accent)">{{ stats.total }}</div>
+      <div class="stat-sub">Full cohort</div>
+    </div>
+    <div class="stat-card" style="--c:var(--danger)">
+      <div class="stat-label">At-Risk (Dropout)</div>
+      <div class="stat-value" style="color:var(--danger)">{{ stats.dropout_count }}</div>
+      <div class="stat-sub">{{ stats.dropout_rate }}% of cohort</div>
+    </div>
+    <div class="stat-card" style="--c:var(--accent2)">
+      <div class="stat-label">Average CGPA</div>
+      <div class="stat-value" style="color:var(--accent2)">{{ stats.avg_cgpa }}</div>
+      <div class="stat-sub">Dataset mean</div>
+    </div>
+    <div class="stat-card" style="--c:var(--success)">
+      <div class="stat-label">Avg Attendance</div>
+      <div class="stat-value" style="color:var(--success)">{{ stats.avg_attendance }}%</div>
+      <div class="stat-sub">Dataset mean</div>
+    </div>
+  </div>
+
+  <!-- Row 2 charts -->
+  <div class="grid-2 fu2">
+    <div class="card">
+      <div class="card-title">Dropout vs Retained - Population</div>
+      <div class="chart-box"><canvas id="donutChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Predicted Risk Level Distribution</div>
+      <div class="chart-box"><canvas id="riskPieChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 3 charts -->
+  <div class="grid-2 fu3">
+    <div class="card">
+      <div class="card-title">Department-wise Dropout Rate (%)</div>
+      <div class="chart-box"><canvas id="deptBarChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Average Emotion Profile (cohort)</div>
+      <div class="chart-box"><canvas id="emotionRadar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 4 -->
+  <div class="grid-2 fu4">
+    <div class="card">
+      <div class="card-title">Digital Activity Averages (%)</div>
+      <div class="chart-box"><canvas id="activityBar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">CGPA Distribution by Risk Level</div>
+      <div class="chart-box"><canvas id="cgpaLine"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Model performance -->
+  <div class="card fu4">
+    <div class="card-title">All-Model Performance Comparison</div>
+    <div class="chart-box" style="height:300px"><canvas id="modelBar"></canvas></div>
+  </div>
+
+  <!-- High-risk table -->
+  <div class="card fu4" style="margin-top:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">Top High-Risk Students</div>
+      <a href="/students/?risk=High+Risk" class="btn btn-outline" style="font-size:.78rem;padding:.35rem .8rem">View All -></a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Dept</th><th>CGPA</th><th>Attendance</th><th>Dropout Prob.</th><th>Risk</th></tr></thead>
+        <tbody>
+          {% for s in stats.risk_data %}
+          {% if s.risk_level == 'High Risk' and forloop.counter <= 8 %}
+          <tr>
+            <td class="mono" style="color:var(--accent)">{{ s.student_id }}</td>
+            <td>{{ s.department }}</td>
+            <td class="mono" style="color:{% if s.cgpa < 5 %}var(--danger){% elif s.cgpa < 7 %}var(--warning){% else %}var(--success){% endif %}">{{ s.cgpa }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="prog" style="width:55px"><div class="prog-fill" style="width:{{ s.attendance }}%;background:{% if s.attendance < 65 %}var(--danger){% else %}var(--warning){% endif %}"></div></div>
+                <span class="mono" style="font-size:.75rem">{{ s.attendance }}%</span>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="prog" style="width:55px"><div class="prog-fill" style="width:{{ s.dropout_prob }}%;background:var(--danger)"></div></div>
+                <span class="mono" style="font-size:.75rem">{{ s.dropout_prob }}%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">* High</span></td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+Chart.defaults.color='#64748b';
+Chart.defaults.borderColor='#1e2d4a';
+
+const stats  = {{ stats_json|safe }};
+const models = {{ model_results_json|safe }};
+
+if(stats.total){
+  // Donut
+  new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{labels:['Retained','Dropout'],datasets:[{data:[stats.retained_count,stats.dropout_count],backgroundColor:['rgba(16,185,129,.75)','rgba(239,68,68,.75)'],borderColor:['#10b981','#ef4444'],borderWidth:2,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',padding:18,font:{size:12}}}}}
+  });
+
+  // Risk pie
+  const rd=stats.risk_data||[];
+  const high=rd.filter(s=>s.risk_level==='High Risk').length;
+  const med=rd.filter(s=>s.risk_level==='Medium Risk').length;
+  const low=rd.filter(s=>s.risk_level==='Low Risk').length;
+  new Chart(document.getElementById('riskPieChart'),{
+    type:'pie',
+    data:{labels:['High Risk','Medium Risk','Low Risk'],datasets:[{data:[high,med,low],backgroundColor:['rgba(239,68,68,.75)','rgba(245,158,11,.75)','rgba(16,185,129,.75)'],borderColor:['#ef4444','#f59e0b','#10b981'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',padding:18,font:{size:12}}}}}
+  });
+
+  // Dept bar
+  const ds=stats.dept_stats||[];
+  new Chart(document.getElementById('deptBarChart'),{
+    type:'bar',
+    data:{labels:ds.map(d=>d.department),datasets:[{label:'Dropout Rate %',data:ds.map(d=>d.rate),backgroundColor:'rgba(59,130,246,.7)',borderColor:'#3b82f6',borderWidth:1,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:11}},grid:{color:'#1e2d4a'}},y:{ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}}}}
+  });
+
+  // Emotion radar
+  const em=stats.emotion_means||{};
+  new Chart(document.getElementById('emotionRadar'),{
+    type:'radar',
+    data:{labels:['Joy','Sadness','Anger','Anxiety','Neutral'],datasets:[
+      {label:'All Students',data:[em.joy,em.sadness,em.anger,em.anxiety,em.neutral],backgroundColor:'rgba(59,130,246,.12)',borderColor:'#3b82f6',borderWidth:2,pointBackgroundColor:'#3b82f6',pointRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{angleLines:{color:'#1e2d4a'},grid:{color:'#1e2d4a'},pointLabels:{color:'#94a3b8',font:{size:12}},ticks:{color:'#64748b',backdropColor:'transparent'}}},plugins:{legend:{display:false}}}
+  });
+
+  // Activity bar
+  const av=stats.activity_avg||{};
+  new Chart(document.getElementById('activityBar'),{
+    type:'bar',
+    data:{labels:['Webinar / Academic','Entertainment','Social'],datasets:[{label:'Average Score %',data:[av.webinar,av.entertainment,av.social],backgroundColor:['rgba(59,130,246,.75)','rgba(239,68,68,.75)','rgba(6,182,212,.75)'],borderColor:['#3b82f6','#ef4444','#06b6d4'],borderWidth:1,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}},y:{ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}}}}
+  });
+
+  // CGPA by risk (line)
+  const buckets={};
+  rd.forEach(s=>{const b=Math.floor(s.cgpa);const k=b+'-'+(b+1);if(!buckets[k])buckets[k]={high:0,low:0,n:0};buckets[k].n++;if(s.risk_level==='High Risk')buckets[k].high++;else buckets[k].low++;});
+  const bkeys=Object.keys(buckets).sort();
+  new Chart(document.getElementById('cgpaLine'),{
+    type:'line',
+    data:{labels:bkeys,datasets:[
+      {label:'High Risk count',data:bkeys.map(k=>buckets[k].high),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.1)',borderWidth:2,pointRadius:4,fill:true,tension:.3},
+      {label:'Low Risk count', data:bkeys.map(k=>buckets[k].low), borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.1)',borderWidth:2,pointRadius:4,fill:true,tension:.3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}}}}
+  });
+}
+
+// Model comparison
+const mnames=Object.keys(models).filter(k=>k!=='best_model'&&k!=='feature_cols');
+if(mnames.length){
+  const palette=['rgba(59,130,246,.8)','rgba(6,182,212,.8)','rgba(245,158,11,.8)','rgba(16,185,129,.8)'];
+  new Chart(document.getElementById('modelBar'),{
+    type:'bar',
+    data:{labels:mnames,datasets:[
+      {label:'Accuracy',  data:mnames.map(n=>models[n]?.accuracy),  backgroundColor:'rgba(59,130,246,.75)', borderRadius:4},
+      {label:'Precision', data:mnames.map(n=>models[n]?.precision), backgroundColor:'rgba(6,182,212,.75)',  borderRadius:4},
+      {label:'Recall',    data:mnames.map(n=>models[n]?.recall),    backgroundColor:'rgba(245,158,11,.75)', borderRadius:4},
+      {label:'F1-Score',  data:mnames.map(n=>models[n]?.f1),        backgroundColor:'rgba(16,185,129,.75)', borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d4a'}},y:{min:0,max:100,ticks:{color:'#64748b',callback:v=>v+'%'},grid:{color:'#1e2d4a'}}}}
+  });
+}
+</script>
+{% endblock %}
